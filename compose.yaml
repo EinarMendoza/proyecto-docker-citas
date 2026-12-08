@@ -1,0 +1,50 @@
+services:
+  # ---------- Servicio 1: aplicación web (imagen propia) ----------
+  web:
+    build: .                        # construye con el Dockerfile de esta carpeta
+    image: citas-web:1.0      # nombre y etiqueta de la imagen construida
+    container_name: citas-web
+    restart: unless-stopped
+    environment:                    # credenciales tomadas del archivo .env
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "${WEB_PORT}:5000"          # ÚNICO puerto publicado: host 8080 -> contenedor 5000
+    networks:
+      - red-interna
+    depends_on:
+      db:
+        condition: service_healthy  # espera a que MariaDB esté lista
+
+  # ---------- Servicio 2: base de datos (imagen oficial) ----------
+  db:
+    image: mariadb:11.4
+    container_name: citas-db
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: ${DB_NAME}
+      MARIADB_USER: ${DB_USER}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - datos-mariadb:/var/lib/mysql                          # persistencia
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro  # crea la tabla
+    networks:
+      - red-interna
+    # SIN "ports": el 3306 NO se publica, solo es accesible dentro de red-interna
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+networks:
+  red-interna:
+    driver: bridge
+
+volumes:
+  datos-mariadb:

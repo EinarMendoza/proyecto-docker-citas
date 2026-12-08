@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agenda de Citas</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; color: #1f2933; }
+    h1 { color: #0b3d63; margin-bottom: .2rem; }
+    form { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; background: #f3f6f9; padding: 1rem; border-radius: 8px; margin: 1.5rem 0; }
+    form .ancho, form button { grid-column: 1 / -1; }
+    input, button { font: inherit; padding: .5rem; }
+    button { background: #0b3d63; color: #fff; border: 0; border-radius: 4px; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: .55rem; border-bottom: 1px solid #d9e2ec; vertical-align: top; }
+    th { background: #0b3d63; color: #fff; }
+    .error { background: #fee4e2; color: #b42318; padding: .6rem; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <h1>Agenda de Citas</h1>
+  <small>Flask + MariaDB en contenedores Docker</small>
+
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+  <form method="post" action="{{ url_for('crear') }}">
+    <input class="ancho" name="solicitante" placeholder="Nombre del solicitante" required maxlength="100">
+    <input class="ancho" name="motivo" placeholder="Motivo de la cita" required maxlength="200">
+    <label>Fecha <input type="date" name="fecha" required></label>
+    <label>Hora <input type="time" name="hora" required></label>
+    <button type="submit">Agendar cita</button>
+  </form>
+
+  <table>
+    <tr><th>#</th><th>Solicitante</th><th>Motivo</th><th>Fecha</th><th>Hora</th></tr>
+    {% for c in citas %}
+    <tr>
+      <td>{{ c.id }}</td>
+      <td><strong>{{ c.solicitante }}</strong></td>
+      <td>{{ c.motivo }}</td>
+      <td>{{ c.fecha }}</td>
+      <td>{{ c.hora }}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="5">No hay citas agendadas.</td></tr>
+    {% endfor %}
+  </table>
+</body>
+</html>
